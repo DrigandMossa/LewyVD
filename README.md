@@ -93,6 +93,13 @@ python3 lewy_vector_designer.py
 
 A window opens. There's no command-line mode — this program is the window.
 
+**On Windows, don't type anything** — double-click **`LewyVD.pyw`**. Windows runs `.pyw`
+files without a console, so you get the design window on its own. If the double-click does
+nothing, Python either isn't installed or wasn't added to your PATH (there's a tick-box for
+that on the first screen of the installer, and it's easy to miss). Double-click
+`Run-LewyVD.bat` instead: it tries three ways to start the program and tells you what's
+missing if none of them work.
+
 The window has **controls down the left**, and on the right, from top to bottom: a
 **messages** panel, a **circular map** of your design, a **table** of its parts, the export
 buttons, and the finished sequence file. There's a **Dark theme** button in the top right.
