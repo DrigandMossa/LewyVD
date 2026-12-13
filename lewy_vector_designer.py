@@ -252,6 +252,85 @@ MOUSE_ONLY_CAPSIDS = {
 }
 
 # --------------------------------------------------------------------------
+# References.  Every claim this program makes about what has happened in an
+# animal or in a patient should be traceable to a paper, in the same way a
+# sequence element exports as N until a verified sequence is pasted.  A claim
+# we have not traced carries UNCITED instead of an invented source.
+#
+# key -> (short label shown with the claim, full citation, PMID or None)
+# --------------------------------------------------------------------------
+
+REFERENCES = {
+    "ly6a": ("Hordeaux et al. 2019",
+             "Hordeaux J, Yuan Y, Clark PM, et al. The GPI-linked protein LY6A drives "
+             "AAV-PHP.B homing to the CNS. Molecular Therapy 2019;27(5):912-921.",
+             "31725765"),
+    "nrtn_trial": ("Marks et al. 2010",
+                   "Marks WJ Jr, Bartus RT, Siffert J, et al. Gene delivery of "
+                   "AAV2-neurturin for Parkinson's disease: a double-blind, randomised, "
+                   "controlled trial. Lancet Neurology 2010;9(12):1164-1172.",
+                   "20970382"),
+    "snca_loss": ("UNCITED",
+                  "Claim: near-complete nigral knockdown of alpha-synuclein has produced "
+                  "dopaminergic degeneration in rodents and non-human primates. This "
+                  "program has not traced a source for it. Treat it as a reason for "
+                  "caution, not as an established result, until you add the citation.",
+                  None),
+}
+
+
+def citation(key: str) -> str:
+    """The short label for a claim, with its PMID, or UNCITED when there is none."""
+    label, _full, pmid = REFERENCES[key]
+    return f"{label}, PMID {pmid}" if pmid else label
+
+
+# Where each binder was characterised.  "inside" means it was developed and
+# validated against alpha-synuclein inside the neuron, so a secretion signal
+# sends it away from the species it was selected against.  "either" means the
+# binder is conformation-selective and has been used against extracellular
+# seeding species as well.
+BINDER_COMPARTMENT = {
+    "NbSyn87": ("inside", "selected and validated as an intrabody against the "
+                          "alpha-synuclein C-terminus inside the neuron"),
+    "NbSyn2": ("inside", "an intrabody against a second C-terminal epitope, used "
+                         "intracellularly"),
+    "VH14 intrabody": ("inside", "an intrabody aimed at the central NAC region, which "
+                                 "drives aggregation in the cytosol"),
+    "scFv-6E": ("either", "conformation-selective, and used against extracellular "
+                          "oligomers as well as intracellular ones"),
+    "D5 scFv": ("either", "conformation-selective for oligomers, used both inside and "
+                          "outside the cell"),
+}
+
+# Indications this tool is used for, and which neurons carry the pathology that
+# matters in each.  A promoter narrower than the indication silences the
+# transgene exactly where it is needed.
+INDICATIONS = {
+    "unspecified": ("", ()),
+    "Parkinson's disease":
+        ("nigral dopaminergic neurons, with cortical involvement later",
+         ("hSyn1", "CaMKIIa", "TH (2.5 kb)", "CAG", "CBh", "EF1a", "EFS", "UbC", "PGK",
+          "CMV")),
+    "dementia with Lewy bodies":
+        ("cortical and limbic neurons as much as nigral ones",
+         ("hSyn1", "CaMKIIa", "CAG", "CBh", "EF1a", "EFS", "UbC", "PGK", "CMV")),
+    # No oligodendrocyte promoter (MBP, CNP, PLP) is in this library, so the
+    # ubiquitous promoters are the only ones that reach the affected cells at
+    # all.  GfaABC1D is deliberately excluded: it is astrocytic, not
+    # oligodendroglial.
+    "multiple system atrophy":
+        ("oligodendrocytes, where the glial cytoplasmic inclusions sit",
+         ("CAG", "CBh", "EF1a", "EFS", "UbC", "PGK", "CMV")),
+    "research model (not a patient)": ("", ()),
+}
+
+# Answers to the two eligibility questions ported from SAMVD.  "unknown" is the
+# default and fails closed for a therapeutic design.
+TITRE_STATES = ["unknown", "below the assay cut-off", "above the assay cut-off"]
+GBA1_STATES = ["unknown", "GBA1 variant carrier", "no GBA1 variant"]
+
+# --------------------------------------------------------------------------
 # Sequence helpers
 # --------------------------------------------------------------------------
 
@@ -287,6 +366,7 @@ def default_config() -> dict:
         "gmode": SILENCING[0], "p3": "U6", "greg": REGIONS[0], "gseq": "",
         "prom": prom, "tag": "none", "mark": mark, "link": "P2A",
         "pa": "SV40", "res": "AmpR", "wpre": True, "ov": {},
+        "ind": "unspecified", "titre": TITRE_STATES[0], "gba1": GBA1_STATES[0],
     }
 
 
@@ -313,6 +393,15 @@ def build(cfg: dict) -> dict:
     knock = strat == "knock"
     intrabody = strat == "intra"
     sc = t == "aav" and cfg["sc"]
+
+    # A design is therapeutic unless it is explicitly a research model.  The
+    # gates below fail closed for therapeutic designs and stay out of the way
+    # of model work, which is where unknown answers are normal.
+    indication = cfg.get("ind", "unspecified")
+    therapeutic = strat != "model" and indication != "research model (not a patient)"
+    titre = cfg.get("titre", TITRE_STATES[0])
+    gba1 = cfg.get("gba1", GBA1_STATES[0])
+    used_refs: list[str] = []
 
     gene_len, gene_note = GENES.get(cfg["lib"], GENES["Custom"])
     mode = cfg["gmode"]
@@ -532,10 +621,22 @@ def build(cfg: dict) -> dict:
                                   "weaker promoter (H1 or 7SK), if you see toxicity unrelated "
                                   "to target knockdown."))
         if cfg["lib"] == "SNCA":
+            used_refs.append("snca_loss")
             msgs.append(("w", "α-synuclein is required for normal synaptic function. "
                               "Titrate the dose for partial lowering and include a knockdown "
-                              "control: complete nigral loss of α-synuclein has produced "
-                              "dopaminergic degeneration in rodent and primate studies."))
+                              "control: complete nigral loss of α-synuclein has been reported "
+                              "to produce dopaminergic degeneration in rodent and primate "
+                              f"studies ({citation('snca_loss')}: this program has not traced "
+                              "the source, so treat it as a reason for caution rather than "
+                              "an established result)."))
+            if mode == "sgRNA (knockout)" and therapeutic:
+                msgs.append(("b", "Permanent SNCA knockout cannot be titrated, and this "
+                                  "design is therapeutic. The whole α-synuclein lowering "
+                                  "strategy rests on keeping 40 to 60 percent of normal "
+                                  "protein, which a cut you cannot dose back is unable to "
+                                  "deliver. Use shRNA, the miR-E scaffold or CRISPRi for a "
+                                  "therapeutic design, or set the strategy to "
+                                  "α-synucleinopathy modeling for research use."))
 
     # ---- messages: intrabody design ----
     if intrabody:
@@ -554,6 +655,13 @@ def build(cfg: dict) -> dict:
         if secreted and degron != "none":
             msgs.append(("w", "A secretion signal and a cytosolic degron together are "
                               "contradictory. Pick one."))
+        compartment = BINDER_COMPARTMENT.get(cfg["lib"])
+        if secreted and compartment and compartment[0] == "inside":
+            msgs.append(("w", f"{cfg['lib']} is {compartment[1]}, and a secretion signal "
+                              "sends it out of the cell, away from the aggregates it was "
+                              "raised against. Either keep it intracellular, or pick a "
+                              "conformation-selective binder such as scFv-6E or D5 scFv, "
+                              "which have been used against extracellular seeding species."))
         if loc.startswith("ER-retained"):
             msgs.append(("i", "KDEL retention holds the binder in the ER, which suits "
                               "interception of α-synuclein on the secretory route rather "
@@ -568,6 +676,93 @@ def build(cfg: dict) -> dict:
         if t == "aav" and cfg["sero"] == "AAV9":
             msgs.append(("i", "For focal nigral models AAV2 or AAV5 give more contained, "
                               "reproducible lesions than the widely spreading AAV9."))
+
+    # ---- messages: neurotrophic and symptomatic support ----
+    if strat == "tropic":
+        used_refs.append("nrtn_trial")
+        msgs.append(("w", "Hitting the target has not been enough in this disease. "
+                          "AAV2-neurturin delivered to the putamen missed its primary "
+                          "endpoint in a double-blind randomised controlled trial "
+                          f"({citation('nrtn_trial')}), and again in the Phase 2b study "
+                          "that followed. Neurotrophic support does not clear existing "
+                          "aggregates, so treat this as adjunctive and say what the "
+                          "primary endpoint is."))
+
+    # ---- messages: eligibility gates (the pattern SAMVD uses) ----
+    # These fail closed: an unknown answer blocks a therapeutic design rather
+    # than passing with a warning.  Model and culture work is left alone.
+    if therapeutic and t == "aav":
+        if titre == TITRE_STATES[0]:
+            msgs.append(("b", "Anti-AAV neutralising antibody titre is unknown. Pre-existing "
+                              "antibodies to the capsid neutralise the dose before it reaches "
+                              "the brain, and they are common in adults, so every therapeutic "
+                              "in-vivo arm needs the titre first. Enter the result, or set "
+                              "the strategy to α-synucleinopathy modeling for research use."))
+        elif titre == TITRE_STATES[2]:
+            msgs.append(("w", "The anti-AAV titre is above the assay cut-off. Re-dosing with "
+                              "the same capsid will not work, and the first dose may be "
+                              "neutralised too. Consider a different serotype, a route that "
+                              "bypasses circulating antibody, or a different candidate."))
+        else:
+            msgs.append(("i", "Anti-AAV titre below the assay cut-off: this arm is open on "
+                              "that criterion. Re-check before dosing, because the titre "
+                              "rises after exposure."))
+    if therapeutic and strat == "lyso" and cfg["lib"] == "GBA1":
+        if gba1 == GBA1_STATES[0]:
+            msgs.append(("b", "GBA1 genotype is unknown. The whole rationale for raising "
+                              "glucocerebrosidase is that the patient carries a GBA1 variant, "
+                              "so this arm cannot be offered without the genotype. Enter the "
+                              "result, or pick another clearance target such as SCARB2 or "
+                              "TFEB, which do not depend on it."))
+        elif gba1 == GBA1_STATES[2]:
+            msgs.append(("w", "No GBA1 variant was found. Raising glucocerebrosidase may "
+                              "still lower α-synuclein, but the strongest argument for this "
+                              "arm does not apply, so say what the rationale is here."))
+        else:
+            msgs.append(("i", "GBA1 variant carrier: the rationale for this arm holds. Record "
+                              "which variant, because severe and mild alleles do not behave "
+                              "the same way."))
+
+    # ---- messages: the host response in the CNS ----
+    if therapeutic and t in ("aav", "lenti"):
+        parts = ["The brain is not exempt from the immune system. Expect an innate response "
+                 "to the vector itself at the injection site, and an adaptive response to "
+                 "whatever the transgene makes."]
+        if t == "aav" and cfg["route"].startswith("intraparenchymal"):
+            parts.append("Intraparenchymal AAV in the putamen or nigra carries the vector "
+                         "past the blood-brain barrier, so capsid antigen is presented "
+                         "locally and drains to cervical lymph nodes.")
+        if intrabody and cfg["lib"] in ("NbSyn87", "NbSyn2", "VH14 intrabody"):
+            parts.append("A camelid single-domain binder expressed in human neurons is a "
+                         "foreign protein: anti-drug antibodies and a T-cell response to it "
+                         "are the expected failure, not a surprise.")
+        parts.append("This program assumes no immunosuppression. If your protocol uses "
+                     "corticosteroids or another regimen, say so in the protocol, because "
+                     "the design does not imply it.")
+        msgs.append(("i", " ".join(parts)))
+
+    # ---- messages: promoter breadth against the indication ----
+    if not knock and indication in INDICATIONS:
+        pathology, allowed = INDICATIONS[indication]
+        prom_now = cfg["prom"]
+        if allowed and prom_now not in allowed:
+            msgs.append(("w", f"{prom_now} does not match the indication. In "
+                              f"{indication} the pathology sits in {pathology}, and "
+                              f"{prom_now} will not express there. Pick a promoter that "
+                              "covers the cells that carry the disease."))
+            if indication == "multiple system atrophy":
+                msgs.append(("w", "This library has no oligodendrocyte promoter (MBP, CNP or "
+                                  "PLP), so multiple system atrophy can only be addressed "
+                                  "here with a ubiquitous promoter. Paste one as a custom "
+                                  "element if you need the cell type."))
+        elif pathology:
+            msgs.append(("i", f"{indication}: the pathology sits in {pathology}. "
+                              f"{prom_now} covers that, so confirm the activity in your "
+                              "model system."))
+    elif not knock and indication == "unspecified":
+        msgs.append(("i", "Indication is unspecified, so the promoter cannot be checked "
+                          "against the cells that carry the pathology. Set it and this "
+                          "check becomes available."))
 
     # ---- messages: promoter choice ----
     if not knock:
@@ -594,10 +789,11 @@ def build(cfg: dict) -> dict:
     # ---- messages: capsid, route, vector class ----
     if t == "aav":
         if cfg["sero"] in MOUSE_ONLY_CAPSIDS:
-            msgs.append(("w", cfg["sero"] + " crosses the blood-brain barrier through a mouse "
-                              "receptor with no human ortholog serving that role. It is a "
-                              "mouse research tool: pick another capsid for any "
-                              "human-directed design."))
+            used_refs.append("ly6a")
+            msgs.append(("w", cfg["sero"] + " crosses the blood-brain barrier by binding the "
+                              "mouse Ly6a receptor, which humans lack "
+                              f"({citation('ly6a')}). It is a mouse research tool: pick "
+                              "another capsid for any human-directed design."))
         msgs.append(("i", f"{cfg['sero']}: {SEROTYPES[cfg['sero']]}"))
         msgs.append(("i", f"{cfg['route']}: {ROUTES[cfg['route']]}"))
         if cfg["route"].startswith("intravenous"):
@@ -657,8 +853,16 @@ def build(cfg: dict) -> dict:
     name = (cfg["vname"] or "").strip() or "".join(parts)
 
     msgs.sort(key=lambda m: "bwi".index(m[0]))
+    if used_refs:
+        seen: list[str] = []
+        for key in used_refs:
+            if key not in seen:
+                seen.append(key)
+        lines = ["Sources for the claims above:"]
+        lines += [f"  - {REFERENCES[key][1]}" for key in seen]
+        msgs.append(("i", "\n".join(lines)))
     return {"F": features, "seq": sequence, "total": total, "name": name,
-            "msgs": msgs, "t": t}
+            "msgs": msgs, "t": t, "refs": used_refs}
 
 
 # --------------------------------------------------------------------------
@@ -912,6 +1116,20 @@ def main() -> None:
             panel.columnconfigure(0, weight=1)
             panel.columnconfigure(1, weight=1)
             r = 0
+
+            self.heading(panel, "Indication and eligibility", r); r += 1
+            elig = ttk.Frame(panel, style="Card.TFrame")
+            elig.configure(borderwidth=0)
+            elig.grid(row=r, column=0, columnspan=2, sticky="ew"); r += 1
+            elig.columnconfigure(0, weight=1)
+            elig.columnconfigure(1, weight=1)
+            self.combo(elig, "ind", "Indication", list(INDICATIONS), 0, 0, width=26)
+            self.combo(elig, "titre", "Anti-AAV neutralising titre", TITRE_STATES, 0, 1,
+                       width=26)
+            self.combo(elig, "gba1", "GBA1 genotype", GBA1_STATES, 1, 0, width=26)
+            ttk.Label(elig, text="Unknown blocks a therapeutic design and leaves research "
+                                 "models alone.", style="Note.TLabel",
+                      wraplength=360).grid(row=1, column=1, sticky="w", pady=2)
 
             self.heading(panel, "Vector type", r); r += 1
             vt_row = ttk.Frame(panel, style="Card.TFrame")

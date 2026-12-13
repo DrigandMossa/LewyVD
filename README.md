@@ -240,6 +240,38 @@ The checks worth knowing about:
   truncate the whole vector. It gets flagged.
 - **A capsid that only works in mice.** Choosing `AAV-PHP.eB` opens a dialog and leaves a
   warning in the panel, for the reason given above.
+- **Permanent knockout of `SNCA` in a therapeutic design.** Blocked, not warned. The strategy
+  depends on keeping 40 to 60 percent of normal alpha-synuclein, and a cut you can't dose back
+  cannot deliver that. Knockout stays available on the modeling path.
+- **A binder sent to the wrong compartment.** `NbSyn87`, `NbSyn2` and `VH14 intrabody` were
+  raised against alpha-synuclein inside the neuron, so a secretion signal puts them where the
+  aggregate isn't. `scFv-6E` and `D5 scFv` have been used both ways and don't trigger it.
+- **A promoter narrower than the indication.** `TH` confines expression to catecholaminergic
+  neurons, which fits Parkinson's disease and not dementia with Lewy bodies, where the cortical
+  pathology matters. Set the indication and the program checks the two against each other.
+
+### Two gates that fail closed
+
+Set the indication, the anti-AAV titre and the `GBA1` genotype at the top of the panel. An
+unknown answer **blocks** a therapeutic design and leaves research models alone, which is the
+pattern SAMVD uses.
+
+| Gate | Why | When it blocks |
+|---|---|---|
+| Anti-AAV neutralising titre | Antibodies to the capsid neutralise the dose before it reaches the brain, and they are common in adults | Any therapeutic AAV design with the titre unknown |
+| `GBA1` genotype | The whole argument for raising glucocerebrosidase is that the patient carries a `GBA1` variant | The `GBA1` clearance arm with the genotype unknown |
+
+Pick `research model (not a patient)` as the indication, or the modeling strategy, and neither
+gate applies.
+
+### What the panel says about the immune response
+
+A therapeutic viral design gets a paragraph on the host response: the innate response to the
+vector at the injection site, the adaptive response to whatever the transgene makes, and the
+fact that **this program assumes no immunosuppression**. Intraparenchymal AAV carries the
+vector past the blood-brain barrier, so capsid antigen is presented locally and drains to
+cervical lymph nodes. A camelid single-domain binder expressed in human neurons is a foreign
+protein, and anti-drug antibodies to it are the expected failure rather than a surprise.
 
 ---
 
@@ -307,8 +339,11 @@ program uses its real length instead.
 
 **Hitting the target hasn't been enough in this disease.** Treatments aimed at
 alpha-synuclein have done exactly what they were designed to do at the molecular level and
-still not helped patients in trials — twice, with antibodies. Engaging the target and helping
-the person are different achievements, and nothing designed here escapes that record.
+still not helped patients in trials — twice, with antibodies. Gene therapy has its own
+precedent: AAV2-neurturin delivered to the putamen missed its primary endpoint in a
+double-blind randomised controlled trial (Marks et al. 2010, PMID 20970382), and again in the
+Phase 2b study that followed. Engaging the target and helping the person are different
+achievements, and nothing designed here escapes that record.
 
 **Most of the encouraging animal results come from a setup that flatters them.** The standard
 lab model floods neurons with alpha-synuclein to cause damage quickly — which is precisely the
@@ -316,6 +351,24 @@ scenario where anything that clears that protein away will look good. Real human
 decades and we don't fully know why it starts.
 
 **This is a design and teaching tool.** It can't make a virus, and it isn't medical advice.
+
+---
+
+## References
+
+A program that refuses to invent a sequence shouldn't assert a safety claim without its source
+either. These are the sources behind the claims the panel makes, and the panel prints the ones
+a given design relied on at the end of its messages.
+
+| Claim | Source |
+|---|---|
+| `AAV-PHP.eB` crosses the blood-brain barrier through the mouse Ly6a receptor, which humans lack | Hordeaux J, Yuan Y, Clark PM, et al. The GPI-linked protein LY6A drives AAV-PHP.B homing to the CNS. *Molecular Therapy* 2019;27(5):912-921. PMID 31725765 |
+| Hitting the target hasn't been enough: AAV2-neurturin to the putamen missed its primary endpoint | Marks WJ Jr, Bartus RT, Siffert J, et al. Gene delivery of AAV2-neurturin for Parkinson's disease: a double-blind, randomised, controlled trial. *Lancet Neurology* 2010;9(12):1164-1172. PMID 20970382 |
+| Near-complete nigral knockdown of alpha-synuclein has produced dopaminergic degeneration in rodents and non-human primates | **UNCITED.** This program has not traced a source for it. The panel says so where the claim appears. Treat it as a reason for caution, not as an established result, until the citation is added |
+
+The last row is deliberate. A claim we haven't traced carries `UNCITED` rather than a
+plausible-looking source, in the same way a sequence element exports as `N` rather than as an
+invented sequence.
 
 ---
 
