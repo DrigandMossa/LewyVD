@@ -1127,9 +1127,12 @@ def main() -> None:
             self.combo(elig, "titre", "Anti-AAV neutralising titre", TITRE_STATES, 0, 1,
                        width=26)
             self.combo(elig, "gba1", "GBA1 genotype", GBA1_STATES, 1, 0, width=26)
+            # On its own row across both columns: beside the GBA1 box it had half the width
+            # its wrap length assumed, so the sentence ran off the edge of the panel.
             ttk.Label(elig, text="Unknown blocks a therapeutic design and leaves research "
                                  "models alone.", style="Note.TLabel",
-                      wraplength=360).grid(row=1, column=1, sticky="w", pady=2)
+                      wraplength=380).grid(row=2, column=0, columnspan=2, sticky="w",
+                                           pady=(4, 2))
 
             self.heading(panel, "Vector type", r); r += 1
             vt_row = ttk.Frame(panel, style="Card.TFrame")
@@ -1249,10 +1252,20 @@ def main() -> None:
             card.rowconfigure(1, weight=1)
             card.rowconfigure(4, weight=1)
 
+            # The box shows nine lines and a build can easily run past thirty. The sources
+            # message is always the last one, so without a scrollbar the citations were there
+            # but could never be read.
+            msgbox = ttk.Frame(card, style="Card.TFrame")
+            msgbox.configure(borderwidth=0)
+            msgbox.grid(row=0, column=0, sticky="ew", padx=14, pady=(12, 6))
+            msgbox.columnconfigure(0, weight=1)
             self.msgs = self.paint(
-                tk.Text(card, height=9, wrap="word", relief="flat", borderwidth=0,
+                tk.Text(msgbox, height=9, wrap="word", relief="flat", borderwidth=0,
                         state="disabled", cursor="arrow"), "msgs")
-            self.msgs.grid(row=0, column=0, sticky="ew", padx=14, pady=(12, 6))
+            self.msgs.grid(row=0, column=0, sticky="ew")
+            msgbar = ttk.Scrollbar(msgbox, orient="vertical", command=self.msgs.yview)
+            msgbar.grid(row=0, column=1, sticky="ns")
+            self.msgs.configure(yscrollcommand=msgbar.set)
 
             middle = ttk.Frame(card, style="Card.TFrame")
             middle.configure(borderwidth=0)
