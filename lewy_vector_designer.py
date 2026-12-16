@@ -8,6 +8,11 @@ and Lewy pathology in neurons.  Pick a strategy and target, assemble the
 expression cassette, check AAV/lentiviral packaging limits, and export a
 GenBank or FASTA file.
 
+HUMAN THERAPIES ONLY.  Every design this program produces is aimed at treating
+a human disease.  There is no animal-model path: no modeling strategy, no
+permanent SNCA knockout, and no mouse-only capsid in the catalogue.  The
+eligibility gates therefore always apply, and nothing switches them off.
+
 Standard library only: needs Python 3.9+ with tkinter.
     Windows / macOS : tkinter ships with python.org installers.
     Debian / Ubuntu : sudo apt install python3-tk
@@ -73,9 +78,11 @@ SEROTYPES = {
     "AAVrh10": "Broad and efficient CNS spread, including after intrathecal delivery.",
     "AAV-DJ": "Engineered hybrid with broad tropism; mostly used in culture and early "
               "in vivo work.",
-    "AAV-PHP.eB": "Engineered for efficient brain-wide transduction after intravenous "
-                  "dosing, but this depends on the mouse Ly6a receptor and does not "
-                  "transfer to primates or patients.",
+    # AAV-PHP.eB is deliberately absent.  It reaches the brain by binding the mouse
+    # Ly6a receptor, humans have no ortholog serving that role, and the enhanced
+    # tropism did not reproduce in nonhuman primates (see REFERENCES["ly6a_nhp"]).
+    # This program designs human therapeutic vectors only, so a capsid whose whole
+    # advantage is species-specific has no legitimate selection here.
 }
 
 ROUTES = {
@@ -105,9 +112,6 @@ GENES = {
              "has normal presynaptic functions, so aim for partial knockdown: near-complete "
              "nigral knockdown has caused dopaminergic toxicity in rodents and non-human "
              "primates."),
-    "SNCB": (405,
-             "β-synuclein, which inhibits α-synuclein aggregation. Usually a "
-             "comparator rather than a knockdown target."),
     "LRRK2": (7584,
               "Kinase whose activity is raised in both familial and sporadic disease. The ORF "
               "is far too large for AAV and awkward for lentivirus, so LRRK2 is normally "
@@ -210,14 +214,16 @@ STRATEGIES = {
                ["GDNF", "NRTN", "CDNF", "BDNF", "DDC", "Custom"], "hSyn1", "none",
                "Supports surviving neurons or restores dopamine synthesis. These are "
                "adjunctive: they do not target Lewy pathology itself."),
-    "model": ("α-synucleinopathy modeling (research use)",
-              ["SNCA", "SNCB", "Custom"], "TH (2.5 kb)", "EGFP",
-              "Human α-synuclein overexpression in nigra or cortex to build a model. Use "
-              "the variant label for A53T, A30P, E46K or S129A. This is not a therapeutic "
-              "design."),
+    # There is no modeling arm.  A vector built to cause synucleinopathy in an animal
+    # is the opposite of what this program is for, and it looked almost identical on
+    # screen to a vector built to treat it, which is the kind of adjacency a design
+    # tool should not have.
 }
 
-SILENCING = ["shRNA", "shRNAmir (miR-E)", "sgRNA (knockout)", "sgRNA (CRISPRi)"]
+# Permanent knockout is deliberately absent.  A cut cannot be dosed back to the
+# 40-60% of normal alpha-synuclein this strategy aims at, and with no research-model
+# path in this program there is no design in which it would be the right choice.
+SILENCING = ["shRNA", "shRNAmir (miR-E)", "sgRNA (CRISPRi)"]
 REGIONS = ["coding sequence", "3′ UTR", "promoter / TSS"]
 
 COLORS = {"guide": "#e56b2f", "ltr": "#6b7f90", "itr": "#6b7f90", "pack": "#9b7bd8",
@@ -237,20 +243,6 @@ ENZYMES = {"EcoRI": "GAATTC", "BamHI": "GGATCC", "HindIII": "AAGCTT", "XhoI": "C
 BUILT_IN = {"kozak", "stop", "tag", "p2a", "term", "gslink", "kdel"}
 FROM_BOX = {"goi", "guide"}
 
-# Capsids whose headline property does not transfer to humans.  Selecting one raises a
-# dialog in the window; it does not block the design, because they are legitimate choices
-# for mouse work.
-MOUSE_ONLY_CAPSIDS = {
-    "AAV-PHP.eB":
-        "AAV-PHP.eB is a mouse research tool.\n\n"
-        "It crosses the blood-brain barrier by binding the mouse Ly6a receptor. Humans have "
-        "no equivalent receptor serving that role, so the property that makes this capsid "
-        "remarkable in mice does not carry over to a human-directed design.\n\n"
-        "This is one of the most common ways a striking mouse result fails to translate.\n\n"
-        "The design will still be built, and this capsid remains a reasonable choice for "
-        "mouse work.",
-}
-
 # --------------------------------------------------------------------------
 # References.  Every claim this program makes about what has happened in an
 # animal or in a patient should be traceable to a paper, in the same way a
@@ -261,26 +253,68 @@ MOUSE_ONLY_CAPSIDS = {
 # --------------------------------------------------------------------------
 
 REFERENCES = {
-    "ly6a": ("Hordeaux et al. 2019",
-             "Hordeaux J, Yuan Y, Clark PM, et al. The GPI-linked protein LY6A drives "
-             "AAV-PHP.B homing to the CNS. Molecular Therapy 2019;27(5):912-921.",
+    # Two separate 2019 papers identified LY6A as the receptor.  The PMID below
+    # belongs to the PLoS ONE one; the Molecular Therapy paper is PMID 30819613.
+    # They were previously merged into a single entry carrying the wrong PMID.
+    "ly6a": ("LY6A receptor papers, 2019",
+             "Delivering genes across the blood-brain barrier: LY6A, a novel cellular "
+             "receptor for AAV-PHP.B capsids. PLoS ONE 2019;14(11):e0225206 "
+             "(doi 10.1371/journal.pone.0225206). Hordeaux J, Yuan Y, Clark PM, et al. "
+             "The GPI-linked protein LY6A drives AAV-PHP.B transport across the "
+             "blood-brain barrier. Molecular Therapy 2019;27(5):912-921 (PMID 30819613).",
              "31725765"),
+    "ly6a_nhp": ("Hordeaux et al. 2018; Matsuzaki et al. 2018",
+                 "Hordeaux J, Wang Q, Katz N, et al. The neurotropic properties of "
+                 "AAV-PHP.B are limited to C57BL/6J mice. Molecular Therapy "
+                 "2018;26(3):664-668 (PMID 29428298): the enhanced CNS tropism was not "
+                 "found in nonhuman primates. Matsuzaki Y, Konno A, Mochizuki R, et al. "
+                 "Intravenous administration of the adeno-associated virus-PHP.B capsid "
+                 "fails to upregulate transduction efficiency in the marmoset brain. "
+                 "Neuroscience Letters 2018;665:182-188. A later report (Molecular "
+                 "Therapy 2019;27(4):700-704) found the permissive phenotype across "
+                 "several inbred strains, so the honest statement is that it depends on "
+                 "a functional Ly6a allele rather than on one mouse strain.",
+                 "29428298"),
     "nrtn_trial": ("Marks et al. 2010",
                    "Marks WJ Jr, Bartus RT, Siffert J, et al. Gene delivery of "
                    "AAV2-neurturin for Parkinson's disease: a double-blind, randomised, "
-                   "controlled trial. Lancet Neurology 2010;9(12):1164-1172.",
+                   "controlled trial. Lancet Neurology 2010;9(12):1164-1172. The primary "
+                   "endpoint, UPDRS motor score in the practically-defined off state at "
+                   "12 months, was not met (difference -0.31, 95% CI -5.58 to 4.97, "
+                   "p=0.91). The follow-up adding nigral delivery was also not superior "
+                   "to sham: Warren Olanow C, Bartus RT, Baumann TL, et al. Annals of "
+                   "Neurology 2015;78(2):248-257 (PMID 26061140).",
                    "20970382"),
-    "snca_loss": ("UNCITED",
-                  "Claim: near-complete nigral knockdown of alpha-synuclein has produced "
-                  "dopaminergic degeneration in rodents and non-human primates. This "
-                  "program has not traced a source for it. Treat it as a reason for "
-                  "caution, not as an established result, until you add the citation.",
+    # Traced, and genuinely contested.  The depth threshold is the design-relevant
+    # part: it is why this program asks for partial lowering rather than abolition.
+    "snca_loss": ("Benskey et al. 2018; Collier et al. 2016",
+                  "Benskey MJ, Sandoval IM, Miller K, et al. Silencing alpha synuclein "
+                  "in mature nigral neurons results in rapid neuroinflammation and "
+                  "subsequent toxicity. Frontiers in Molecular Neuroscience 2018;11:36 "
+                  "(doi 10.3389/fnmol.2018.00036): about 50% loss of nigrostriatal "
+                  "neurons in rat substantia nigra pars compacta after knockdown, "
+                  "preceded by neuroinflammation; the same silencing in cerebellar "
+                  "glutamatergic neurons caused neither. Collier TJ, Redmond DE Jr, "
+                  "Steece-Collier K, et al. Is alpha-synuclein loss-of-function a "
+                  "contributor to parkinsonian pathology? Evidence from non-human "
+                  "primates. Frontiers in Neuroscience 2016;10:12 "
+                  "(doi 10.3389/fnins.2016.00012). CONTESTED: other work reports no "
+                  "degeneration after knockdown (Brain Communications 2021;3(4):fcab247) "
+                  "and primate siRNA suppression with nigrostriatal integrity preserved. "
+                  "The reconciliation offered is a depth threshold: toxicity at deep "
+                  "silencing, roughly above 90%, while studies reporting no toxicity "
+                  "knocked down about 35 to 55%.",
                   None),
 }
 
 
 def citation(key: str) -> str:
-    """The short label for a claim, with its PMID, or UNCITED when there is none."""
+    """The short label for a claim, with its PMID where one entry carries the claim.
+
+    An entry whose PMID is None is not uncited: it is a claim resting on more than
+    one paper, or on papers indexed here by DOI.  The full text in REFERENCES is
+    the record; this is only the label shown beside the message.
+    """
     label, _full, pmid = REFERENCES[key]
     return f"{label}, PMID {pmid}" if pmid else label
 
@@ -322,7 +356,9 @@ INDICATIONS = {
     "multiple system atrophy":
         ("oligodendrocytes, where the glial cytoplasmic inclusions sit",
          ("CAG", "CBh", "EF1a", "EFS", "UbC", "PGK", "CMV")),
-    "research model (not a patient)": ("", ()),
+    # Every indication here is a human disease.  There is no "research model"
+    # option: it existed only to switch the eligibility gates off, and a switch
+    # that turns the safety checks off is the last thing this program should offer.
 }
 
 # Answers to the two eligibility questions ported from SAMVD.  "unknown" is the
@@ -394,11 +430,10 @@ def build(cfg: dict) -> dict:
     intrabody = strat == "intra"
     sc = t == "aav" and cfg["sc"]
 
-    # A design is therapeutic unless it is explicitly a research model.  The
-    # gates below fail closed for therapeutic designs and stay out of the way
-    # of model work, which is where unknown answers are normal.
+    # Every design this program produces is a human therapeutic research design.
+    # There is no animal-model path and no non-therapeutic path, so the gates
+    # below always apply and always fail closed on an unknown answer.
     indication = cfg.get("ind", "unspecified")
-    therapeutic = strat != "model" and indication != "research model (not a patient)"
     titre = cfg.get("titre", TITRE_STATES[0])
     gba1 = cfg.get("gba1", GBA1_STATES[0])
     used_refs: list[str] = []
@@ -595,13 +630,6 @@ def build(cfg: dict) -> dict:
             if cfg["greg"] != "promoter / TSS":
                 msgs.append(("w", f"CRISPRi acts at the promoter, but the target region is set "
                                   f"to {cfg['greg']}. Switch the region to promoter / TSS."))
-        elif sgrna:
-            msgs.append(("i", "This vector carries the sgRNA only. Pair it with Cas9 (SaCas9 "
-                              "is compact enough for a second AAV). Permanent cutting of SNCA "
-                              "is irreversible and cannot be titrated, unlike RNAi."))
-            if cfg["greg"] == "3′ UTR":
-                msgs.append(("w", "Cutting in the 3′ UTR does not usually disrupt the "
-                                  "protein. Target the coding sequence for knockout."))
         else:
             if cfg["greg"] == "promoter / TSS":
                 msgs.append(("w", "RNAi acts on the transcript. Move the target into the "
@@ -622,21 +650,14 @@ def build(cfg: dict) -> dict:
                                   "to target knockdown."))
         if cfg["lib"] == "SNCA":
             used_refs.append("snca_loss")
-            msgs.append(("w", "α-synuclein is required for normal synaptic function. "
-                              "Titrate the dose for partial lowering and include a knockdown "
-                              "control: complete nigral loss of α-synuclein has been reported "
-                              "to produce dopaminergic degeneration in rodent and primate "
-                              f"studies ({citation('snca_loss')}: this program has not traced "
-                              "the source, so treat it as a reason for caution rather than "
-                              "an established result)."))
-            if mode == "sgRNA (knockout)" and therapeutic:
-                msgs.append(("b", "Permanent SNCA knockout cannot be titrated, and this "
-                                  "design is therapeutic. The whole α-synuclein lowering "
-                                  "strategy rests on keeping 40 to 60 percent of normal "
-                                  "protein, which a cut you cannot dose back is unable to "
-                                  "deliver. Use shRNA, the miR-E scaffold or CRISPRi for a "
-                                  "therapeutic design, or set the strategy to "
-                                  "α-synucleinopathy modeling for research use."))
+            msgs.append(("w", "α-synuclein is required for normal synaptic function. Titrate "
+                              "the dose for partial lowering and include a knockdown control. "
+                              "Deep silencing has produced dopaminergic degeneration: about "
+                              "50% loss of nigral neurons in rat, and a primate report of the "
+                              "same pattern. Studies that saw no toxicity knocked down roughly "
+                              "35 to 55%, and that threshold, not abolition, is the target "
+                              f"({citation('snca_loss')}; the finding is contested, see "
+                              "REFERENCES)."))
 
     # ---- messages: intrabody design ----
     if intrabody:
@@ -667,16 +688,6 @@ def build(cfg: dict) -> dict:
                               "interception of α-synuclein on the secretory route rather "
                               "than cytosolic aggregates."))
 
-    # ---- messages: modeling ----
-    if strat == "model":
-        msgs.append(("i", "Research use only: α-synuclein overexpression to build a model, "
-                          "not a therapeutic design. Human SNCA is standard; expect the "
-                          "phenotype to depend strongly on titer, serotype and injection "
-                          "coordinates."))
-        if t == "aav" and cfg["sero"] == "AAV9":
-            msgs.append(("i", "For focal nigral models AAV2 or AAV5 give more contained, "
-                              "reproducible lesions than the widely spreading AAV9."))
-
     # ---- messages: neurotrophic and symptomatic support ----
     if strat == "tropic":
         used_refs.append("nrtn_trial")
@@ -689,15 +700,15 @@ def build(cfg: dict) -> dict:
                           "primary endpoint is."))
 
     # ---- messages: eligibility gates (the pattern SAMVD uses) ----
-    # These fail closed: an unknown answer blocks a therapeutic design rather
-    # than passing with a warning.  Model and culture work is left alone.
-    if therapeutic and t == "aav":
+    # These fail closed: an unknown answer blocks the design rather than
+    # passing with a warning.  There is no path that switches them off.
+    if t == "aav":
         if titre == TITRE_STATES[0]:
             msgs.append(("b", "Anti-AAV neutralising antibody titre is unknown. Pre-existing "
                               "antibodies to the capsid neutralise the dose before it reaches "
                               "the brain, and they are common in adults, so every therapeutic "
-                              "in-vivo arm needs the titre first. Enter the result, or set "
-                              "the strategy to α-synucleinopathy modeling for research use."))
+                              "in-vivo arm needs the titre first. Enter the result before "
+                              "building this design."))
         elif titre == TITRE_STATES[2]:
             msgs.append(("w", "The anti-AAV titre is above the assay cut-off. Re-dosing with "
                               "the same capsid will not work, and the first dose may be "
@@ -707,7 +718,7 @@ def build(cfg: dict) -> dict:
             msgs.append(("i", "Anti-AAV titre below the assay cut-off: this arm is open on "
                               "that criterion. Re-check before dosing, because the titre "
                               "rises after exposure."))
-    if therapeutic and strat == "lyso" and cfg["lib"] == "GBA1":
+    if strat == "lyso" and cfg["lib"] == "GBA1":
         if gba1 == GBA1_STATES[0]:
             msgs.append(("b", "GBA1 genotype is unknown. The whole rationale for raising "
                               "glucocerebrosidase is that the patient carries a GBA1 variant, "
@@ -724,7 +735,7 @@ def build(cfg: dict) -> dict:
                               "the same way."))
 
     # ---- messages: the host response in the CNS ----
-    if therapeutic and t in ("aav", "lenti"):
+    if t in ("aav", "lenti"):
         parts = ["The brain is not exempt from the immune system. Expect an innate response "
                  "to the vector itself at the injection site, and an adaptive response to "
                  "whatever the transgene makes."]
@@ -788,13 +799,20 @@ def build(cfg: dict) -> dict:
 
     # ---- messages: capsid, route, vector class ----
     if t == "aav":
-        if cfg["sero"] in MOUSE_ONLY_CAPSIDS:
-            used_refs.append("ly6a")
-            msgs.append(("w", cfg["sero"] + " crosses the blood-brain barrier by binding the "
-                              "mouse Ly6a receptor, which humans lack "
-                              f"({citation('ly6a')}). It is a mouse research tool: pick "
-                              "another capsid for any human-directed design."))
-        msgs.append(("i", f"{cfg['sero']}: {SEROTYPES[cfg['sero']]}"))
+        if cfg["sero"] not in SEROTYPES:
+            # Reachable from a saved configuration or an edited file rather than from
+            # the window: AAV-PHP.eB was removed from the catalogue, so a design that
+            # still names it is a design built for a species this program is not for.
+            used_refs.extend(("ly6a", "ly6a_nhp"))
+            msgs.append(("b", f"{cfg['sero']} is not in this program's capsid catalogue. "
+                              "AAV-PHP.eB in particular was removed: it crosses the "
+                              "blood-brain barrier by binding the mouse Ly6a receptor, which "
+                              "humans have no ortholog of in that role, and the enhanced "
+                              "tropism did not reproduce in nonhuman primates "
+                              f"({citation('ly6a')}; {citation('ly6a_nhp')}). Pick a capsid "
+                              "from the list."))
+        else:
+            msgs.append(("i", f"{cfg['sero']}: {SEROTYPES[cfg['sero']]}"))
         msgs.append(("i", f"{cfg['route']}: {ROUTES[cfg['route']]}"))
         if cfg["route"].startswith("intravenous"):
             msgs.append(("w", "Systemic dosing exposes liver and dorsal root ganglia and "
@@ -935,7 +953,6 @@ def main() -> None:
             self.var: dict[str, tk.Variable] = {}
             self.current: dict | None = None
             self.row_ids: dict[str, str] = {}
-            self._capsid_warned = False
             self._painted: list[tuple[tk.Widget, str]] = []
             self.style = ttk.Style(self)
             try:
@@ -1129,8 +1146,8 @@ def main() -> None:
             self.combo(elig, "gba1", "GBA1 genotype", GBA1_STATES, 1, 0, width=26)
             # On its own row across both columns: beside the GBA1 box it had half the width
             # its wrap length assumed, so the sentence ran off the edge of the panel.
-            ttk.Label(elig, text="Unknown blocks a therapeutic design and leaves research "
-                                 "models alone.", style="Note.TLabel",
+            ttk.Label(elig, text="Unknown blocks the design. There is no research-model "
+                                 "path that switches these off.", style="Note.TLabel",
                       wraplength=380).grid(row=2, column=0, columnspan=2, sticky="w",
                                            pady=(4, 2))
 
@@ -1150,8 +1167,7 @@ def main() -> None:
             self.aav_box.grid(row=r, column=0, columnspan=2, sticky="ew"); r += 1
             self.aav_box.columnconfigure(0, weight=1)
             self.aav_box.columnconfigure(1, weight=1)
-            self.combo(self.aav_box, "sero", "Capsid / serotype", SEROTYPES, 0, 0,
-                       cmd=self.on_serotype)
+            self.combo(self.aav_box, "sero", "Capsid / serotype", SEROTYPES, 0, 0)
             self.combo(self.aav_box, "route", "Delivery route", ROUTES, 0, 1)
             self.check(self.aav_box, "sc",
                        "Self-complementary (scAAV): faster onset, about half the capacity", 1)
@@ -1354,22 +1370,7 @@ def main() -> None:
                 self.aav_box.grid_remove()
             self.var["wpre"].set(vt != "plasmid")
             self.var["pa"].set("bGH" if vt == "plasmid" else "SV40")
-            self.check_capsid()
             self.render()
-
-        def on_serotype(self, _event=None):
-            self.check_capsid()
-            self.render()
-
-        def check_capsid(self):
-            """Raise a dialog on entering a mouse-only capsid; once per entry, not per edit."""
-            capsid = self.var["sero"].get()
-            mouse_only = self.var["vt"].get() == "aav" and capsid in MOUSE_ONLY_CAPSIDS
-            if mouse_only and not self._capsid_warned:
-                self._capsid_warned = True
-                messagebox.showwarning(APP_TITLE, MOUSE_ONLY_CAPSIDS[capsid], parent=self)
-            elif not mouse_only:
-                self._capsid_warned = False
 
         def on_strategy(self, keep=False):
             key = self.strat_keys[self.var["strat_name"].get()]
