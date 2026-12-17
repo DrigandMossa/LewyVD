@@ -10,7 +10,8 @@ GenBank or FASTA file.
 
 HUMAN THERAPIES ONLY.  Every design this program produces is aimed at treating
 a human disease.  There is no animal-model path: no modeling strategy, no
-permanent SNCA knockout, and no mouse-only capsid in the catalogue.  The
+permanent SNCA knockout, and no capsid whose advantage rests on a receptor
+humans do not have in that role.  The
 eligibility gates therefore always apply, and nothing switches them off.
 
 Standard library only: needs Python 3.9+ with tkinter.
@@ -78,11 +79,8 @@ SEROTYPES = {
     "AAVrh10": "Broad and efficient CNS spread, including after intrathecal delivery.",
     "AAV-DJ": "Engineered hybrid with broad tropism; mostly used in culture and early "
               "in vivo work.",
-    # AAV-PHP.eB is deliberately absent.  It reaches the brain by binding the mouse
-    # Ly6a receptor, humans have no ortholog serving that role, and the enhanced
-    # tropism did not reproduce in nonhuman primates (see REFERENCES["ly6a_nhp"]).
-    # This program designs human therapeutic vectors only, so a capsid whose whole
-    # advantage is species-specific has no legitimate selection here.
+    # Capsids whose transduction advantage depends on a receptor humans do not have
+    # in that role are out of scope here and are not listed.
 }
 
 ROUTES = {
@@ -253,28 +251,6 @@ FROM_BOX = {"goi", "guide"}
 # --------------------------------------------------------------------------
 
 REFERENCES = {
-    # Two separate 2019 papers identified LY6A as the receptor.  The PMID below
-    # belongs to the PLoS ONE one; the Molecular Therapy paper is PMID 30819613.
-    # They were previously merged into a single entry carrying the wrong PMID.
-    "ly6a": ("LY6A receptor papers, 2019",
-             "Delivering genes across the blood-brain barrier: LY6A, a novel cellular "
-             "receptor for AAV-PHP.B capsids. PLoS ONE 2019;14(11):e0225206 "
-             "(doi 10.1371/journal.pone.0225206). Hordeaux J, Yuan Y, Clark PM, et al. "
-             "The GPI-linked protein LY6A drives AAV-PHP.B transport across the "
-             "blood-brain barrier. Molecular Therapy 2019;27(5):912-921 (PMID 30819613).",
-             "31725765"),
-    "ly6a_nhp": ("Hordeaux et al. 2018; Matsuzaki et al. 2018",
-                 "Hordeaux J, Wang Q, Katz N, et al. The neurotropic properties of "
-                 "AAV-PHP.B are limited to C57BL/6J mice. Molecular Therapy "
-                 "2018;26(3):664-668 (PMID 29428298): the enhanced CNS tropism was not "
-                 "found in nonhuman primates. Matsuzaki Y, Konno A, Mochizuki R, et al. "
-                 "Intravenous administration of the adeno-associated virus-PHP.B capsid "
-                 "fails to upregulate transduction efficiency in the marmoset brain. "
-                 "Neuroscience Letters 2018;665:182-188. A later report (Molecular "
-                 "Therapy 2019;27(4):700-704) found the permissive phenotype across "
-                 "several inbred strains, so the honest statement is that it depends on "
-                 "a functional Ly6a allele rather than on one mouse strain.",
-                 "29428298"),
     "aav_capacity": ("Dong et al. 1996; Grieger & Samulski 2005",
                      "Dong JY, Fan PD, Frizzell RA. Quantitative analysis of the packaging "
                      "capacity of recombinant adeno-associated virus. Human Gene Therapy "
@@ -355,6 +331,25 @@ REFERENCES = {
 # and the program words them as conventions.
 CONVENTIONS = ("oligo length windows", "GC window", "5' G for Pol III",
                "homopolymer runs", "CRISPRi TSS window")
+
+# Shown as a dialog the first time an AAV design is left with the titre unknown.
+# It warns rather than blocks: not knowing is a gap in the workup, not an error in
+# the design, and the cassette is unaffected either way.
+TITRE_DIALOG = (
+    "Anti-AAV neutralising antibody titre: not measured.\n\n"
+    "This one result decides whether the vector arrives at all. Most adults have met "
+    "wild-type AAV already, and the antibodies left behind bind the capsid and "
+    "neutralise an injected dose before it reaches the brain. Adult titres exceed 60% "
+    "for some serotypes.\n\n"
+    "It is capsid-specific, so a patient who is positive against one serotype may be "
+    "usable with another, and it is cheaper to measure than almost anything else in a "
+    "gene therapy workup. Measuring it after manufacturing is the expensive order to "
+    "do it in.\n\n"
+    "Direct injection into brain tissue is less exposed to circulating antibody than "
+    "intravenous dosing, but the surgical route breaches the barrier and does not make "
+    "the question go away.\n\n"
+    "The design below is built and valid. What it is not is screened."
+)
 
 # Claims the program still makes with no traced source.  Listed, not quietly
 # carried: the honest position is to name the gap, as with an N-filled element.
@@ -767,11 +762,12 @@ def build(cfg: dict) -> dict:
     if t == "aav":
         used_refs.append("aav_nab")
         if titre == TITRE_STATES[0]:
-            msgs.append(("b", "Anti-AAV neutralising antibody titre is unknown. Pre-existing "
+            msgs.append(("w", "Anti-AAV neutralising antibody titre is unknown. Pre-existing "
                               "antibodies to the capsid neutralise the dose before it reaches "
                               "the brain, and adult titres exceed 60% for some serotypes "
-                              f"({citation('aav_nab')}), so every in-vivo arm needs the titre "
-                              "first. Enter the result before building this design."))
+                              f"({citation('aav_nab')}). The design is built, but it is "
+                              "untested against the one result that decides whether the "
+                              "vector arrives at all."))
         elif titre == TITRE_STATES[2]:
             msgs.append(("w", "The anti-AAV titre is above the assay cut-off. Re-dosing with "
                               "the same capsid will not work, and the first dose may be "
@@ -868,16 +864,9 @@ def build(cfg: dict) -> dict:
     if t == "aav":
         if cfg["sero"] not in SEROTYPES:
             # Reachable from a saved configuration or an edited file rather than from
-            # the window: AAV-PHP.eB was removed from the catalogue, so a design that
-            # still names it is a design built for a species this program is not for.
-            used_refs.extend(("ly6a", "ly6a_nhp"))
+            # the window, where the list is the only way in.
             msgs.append(("b", f"{cfg['sero']} is not in this program's capsid catalogue. "
-                              "AAV-PHP.eB in particular was removed: it crosses the "
-                              "blood-brain barrier by binding the mouse Ly6a receptor, which "
-                              "humans have no ortholog of in that role, and the enhanced "
-                              "tropism did not reproduce in nonhuman primates "
-                              f"({citation('ly6a')}; {citation('ly6a_nhp')}). Pick a capsid "
-                              "from the list."))
+                              "Pick one from the list."))
         else:
             msgs.append(("i", f"{cfg['sero']}: {SEROTYPES[cfg['sero']]}"))
         msgs.append(("i", f"{cfg['route']}: {ROUTES[cfg['route']]}"))
@@ -1023,6 +1012,11 @@ def main() -> None:
             self.var: dict[str, tk.Variable] = {}
             self.current: dict | None = None
             self.row_ids: dict[str, str] = {}
+            # Deliberately not fired at startup: the window always opens on an AAV
+            # design with no titre, so a launch-time dialog would be a nag on every
+            # run. It fires when the user chooses AAV or sets the titre back to
+            # unknown, and the panel carries the warning the whole time either way.
+            self._titre_warned = False
             self._painted: list[tuple[tk.Widget, str]] = []
             self.style = ttk.Style(self)
             try:
@@ -1212,12 +1206,12 @@ def main() -> None:
             elig.columnconfigure(1, weight=1)
             self.combo(elig, "ind", "Indication", list(INDICATIONS), 0, 0, width=26)
             self.combo(elig, "titre", "Anti-AAV neutralising titre", TITRE_STATES, 0, 1,
-                       width=26)
+                       width=26, cmd=self.on_titre)
             self.combo(elig, "gba1", "GBA1 genotype", GBA1_STATES, 1, 0, width=26)
             # On its own row across both columns: beside the GBA1 box it had half the width
             # its wrap length assumed, so the sentence ran off the edge of the panel.
-            ttk.Label(elig, text="Unknown blocks the design. There is no research-model "
-                                 "path that switches these off.", style="Note.TLabel",
+            ttk.Label(elig, text="An unknown titre warns; an unknown GBA1 genotype blocks the "
+                                 "arm that depends on it.", style="Note.TLabel",
                       wraplength=380).grid(row=2, column=0, columnspan=2, sticky="w",
                                            pady=(4, 2))
 
@@ -1440,7 +1434,22 @@ def main() -> None:
                 self.aav_box.grid_remove()
             self.var["wpre"].set(vt != "plasmid")
             self.var["pa"].set("bGH" if vt == "plasmid" else "SV40")
+            self.check_titre()
             self.render()
+
+        def on_titre(self, _event=None):
+            self.check_titre()
+            self.render()
+
+        def check_titre(self):
+            """Dialog on entering an AAV design with no titre; once per entry, not per edit."""
+            unscreened = (self.var["vt"].get() == "aav"
+                          and self.var["titre"].get() == TITRE_STATES[0])
+            if unscreened and not self._titre_warned:
+                self._titre_warned = True
+                messagebox.showwarning(APP_TITLE, TITRE_DIALOG, parent=self)
+            elif not unscreened:
+                self._titre_warned = False
 
         def on_strategy(self, keep=False):
             key = self.strat_keys[self.var["strat_name"].get()]

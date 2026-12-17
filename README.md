@@ -4,10 +4,9 @@ A desktop tool for designing gene therapy vectors aimed at the protein clumps th
 inside brain cells in Parkinson's disease and Lewy body dementia.
 
 **Human therapies only.** Every design it produces is aimed at treating a human disease.
-There is no path through it for building an animal model, and three things it could plausibly
-offer — a modeling strategy, permanent `SNCA` knockout, and the mouse-only capsid
-`AAV-PHP.eB` — are deliberately absent. It remains research-stage work throughout: nothing
-here is a clinical protocol.
+There is no path through it for building an animal model: no modeling strategy, no permanent
+`SNCA` knockout, and no capsid whose advantage depends on a receptor humans lack. It remains
+research-stage work throughout: nothing here is a clinical protocol.
 
 ```bash
 python3 lewy_vector_designer.py
@@ -117,10 +116,11 @@ until you press a save button, so click around freely.
 
 ## Scope
 
-Human therapeutic designs only. Three things are deliberately absent, each because it exists
-only to serve animal work: a **modeling strategy** (a vector built to cause the disease looked
-nearly identical on screen to one built to treat it), **permanent `SNCA` knockout**, and the
-mouse-only capsid **`AAV-PHP.eB`**. It is still research: nothing here is a clinical protocol.
+Human therapeutic designs only. Absent by design, each because it serves animal work alone: a
+**modeling strategy** (a vector built to cause the disease looked nearly identical on screen to
+one built to treat it), **permanent `SNCA` knockout**, and any **capsid whose transduction
+advantage rests on a receptor humans do not have in that role**. It is still research: nothing
+here is a clinical protocol.
 
 ## The five strategies
 
@@ -210,12 +210,8 @@ For AAV you also get **Capsid / serotype** (which cells the van can enter), **De
 faster and more strongly at the cost of **half the space** — about 2,300 letters instead of
 4,700. The program recalculates every size check the moment you tick it.
 
-Each capsid and route comes with a note explaining its trade-off.
-
-**`AAV-PHP.eB` is missing on purpose.** If you know the field you'll look for it. It crosses
-into the brain beautifully *in mice*, by binding a mouse protein called Ly6a; humans have no
-equivalent doing that job, and in monkeys the advantage disappeared. A saved configuration
-that still names it is blocked, with the papers cited.
+Each capsid and route comes with a note explaining its trade-off. The list is the catalogue:
+a saved configuration naming anything outside it is blocked.
 
 ---
 
@@ -241,8 +237,7 @@ The checks worth knowing about:
   you which ones you can safely use to assemble it.
 - **Hidden stop signals in lentivirus.** A particular short sequence inside your cargo can
   truncate the whole vector. It gets flagged.
-- **A capsid that isn't in the catalogue.** `AAV-PHP.eB` was removed, for the reason given
-  above. A design that still names it is blocked, with the papers cited.
+- **A capsid that isn't in the catalogue.** Blocked; the list is the catalogue.
 - **A binder sent to the wrong compartment.** `NbSyn87`, `NbSyn2` and `VH14 intrabody` were
   raised against alpha-synuclein inside the neuron, so a secretion signal puts them where the
   aggregate isn't. `scFv-6E` and `D5 scFv` have been used both ways and don't trigger it.
@@ -250,19 +245,23 @@ The checks worth knowing about:
   neurons, which fits Parkinson's disease and not dementia with Lewy bodies, where the cortical
   pathology matters. Set the indication and the program checks the two against each other.
 
-### Two gates that fail closed
+### The patient profile
 
-Set the indication, the anti-AAV titre and the `GBA1` genotype at the top of the panel. An
-unknown answer **blocks** the design, which is the pattern SAMVD uses.
+Set the indication, the anti-AAV titre and the `GBA1` genotype at the top of the panel. The
+two unknowns are treated differently, because they fail differently.
 
-| Gate | Why | When it blocks |
+| Unknown | Why it matters | What happens |
 |---|---|---|
-| Anti-AAV neutralising titre | Antibodies to the capsid neutralise the dose before it reaches the brain, and they are common in adults | Any AAV design with the titre unknown |
-| `GBA1` genotype | The whole argument for raising glucocerebrosidase is that the patient carries a `GBA1` variant | The `GBA1` clearance arm with the genotype unknown |
+| Anti-AAV neutralising titre | Antibodies to the capsid neutralise the dose before it reaches the brain, and most adults have met wild-type AAV already | **A dialog and a standing warning.** The design is built: not knowing is a gap in the workup, not a fault in the cassette, and the titre is capsid-specific, so a positive result points at a different serotype rather than at a different design |
+| `GBA1` genotype | The whole argument for raising glucocerebrosidase is that the patient carries a `GBA1` variant | **Blocks** the `GBA1` clearance arm. Here the unknown undermines the design itself: without carrier status there is no case for that payload, and `SCARB2` or `TFEB` do not depend on it |
 
-**There is no way to switch these off.** The research-model indication used to stand both
-gates down; it went with the modeling path, since a control whose effect is to disable the
-safety checks is the last thing this program should offer.
+The dialog fires when you choose AAV or set the titre back to unknown — not at launch, which
+would be a nag on every run, since the window always opens unscreened. The panel carries the
+warning the whole time regardless.
+
+**Neither can be switched off.** The research-model indication used to stand both down; it
+went with the modeling path, since a control whose effect is to disable the checks is the last
+thing this program should offer.
 
 ### What the panel says about the immune response
 
@@ -316,9 +315,9 @@ change as you click.
 
 1. **Open it and change nothing.** You start on α-synuclein lowering, targeting `SNCA`
    through AAV9 into the putamen. Read the messages: the `SNCA` safety warning is there, and
-   so is a block, because the anti-AAV titre starts out unknown and that gate fails closed.
-2. **Set the titre to below the cut-off.** The block clears. Nothing else about the design
-   changed — that is what a gate is, as against a warning.
+   a warning that the anti-AAV titre is unknown.
+2. **Set the titre to below the cut-off, then back to unknown.** Going back raises the dialog
+   explaining why that one result decides whether the vector arrives at all.
 3. **Tick scAAV.** Watch the size limit halve and the messages recalculate.
 4. **Switch to lysosomal clearance and pick `GBA1`.** Now tick scAAV. It goes from fine to
    blocked, because a real gene is far bigger than a short lowering cassette. That's the
@@ -363,8 +362,6 @@ in `REFERENCES` in the source.
 | Claim | Source |
 |---|---|
 | Deep lowering of alpha-synuclein caused dopaminergic degeneration — **contested** | Benskey et al. *Front Mol Neurosci* 2018;11:36 (≈50% rat nigral loss); Collier et al. *Front Neurosci* 2016;10:12 (primate). **Against:** *Brain Commun* 2021;3(4):fcab247; primate siRNA preserved integrity. Reconciliation is a depth threshold — toxicity above ~90% silencing, none at 35–55% |
-| `AAV-PHP.eB` enters the brain via mouse Ly6a, which humans lack in that role | *PLoS ONE* 2019;14(11):e0225206 (PMID 31725765); Hordeaux et al. *Mol Ther* 2019;27(5):912-921 (PMID 30819613) |
-| …and the advantage does not survive outside permissive mice | Hordeaux et al. *Mol Ther* 2018;26(3):664-668 (PMID 29428298, absent in primates); Matsuzaki et al. *Neurosci Lett* 2018;665:182-188 (marmoset). It tracks a functional Ly6a allele, not one strain (*Mol Ther* 2019;27(4):700-704) |
 | AAV payload ceiling ~4.7 kb | Dong et al. *Hum Gene Ther* 1996;7(17):2101-2112; Grieger & Samulski *J Virol* 2005;79(15):9933-9944 (PMID 16014954) — oversized genomes package but fail at a post-entry step |
 | scAAV halves the payload | McCarty et al. *Gene Ther* 2001;8(16):1248-1254 |
 | Anti-AAV antibodies are common in adults and neutralise the dose | PMID 39022744 (10 countries; >60% for some serotypes); *Hum Gene Ther* 2023;34(9-10):430-438 (AAV9 36% vs AAV2 56%) |
