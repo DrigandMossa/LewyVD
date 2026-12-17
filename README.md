@@ -115,22 +115,12 @@ until you press a save button, so click around freely.
 
 ---
 
-## What this program is for, and what it refuses to be
+## Scope
 
-Every design it produces is aimed at **treating a human disease**. There is no path through
-it for building an animal model, and that is a deliberate restriction rather than a missing
-feature. Three things follow, and they are the first things to know:
-
-- **There is no modeling strategy.** Deliberately causing synucleinopathy in an animal — the
-  standard way a lab gets something to test treatments on — is not something this program
-  will design. A vector built to cause the disease and a vector built to treat it looked
-  nearly identical on screen, and that adjacency is exactly what a design tool should not
-  have.
-- **Permanent knockout is not offered.** See below.
-- **The mouse-only capsid is gone from the catalogue.** See below.
-
-What it does not stop being is *research*. Nothing here is a clinical protocol, nothing it
-writes can be given to anyone, and the honest limitations further down still apply in full.
+Human therapeutic designs only. Three things are deliberately absent, each because it exists
+only to serve animal work: a **modeling strategy** (a vector built to cause the disease looked
+nearly identical on screen to one built to treat it), **permanent `SNCA` knockout**, and the
+mouse-only capsid **`AAV-PHP.eB`**. It is still research: nothing here is a clinical protocol.
 
 ## The five strategies
 
@@ -159,12 +149,8 @@ Pick **α-synuclein lowering** and a second dropdown appears with three methods:
 | `shRNAmir (miR-E)` | Same idea, wrapped so the cell handles it through its own machinery. Gentler, and less likely to overload the cell |
 | `sgRNA (CRISPRi)` | Doesn't cut anything; parks on the gene's on-switch and holds it down |
 
-**Why permanent knockout isn't on that list.** CRISPR can cut `SNCA` out altogether, and the
-option used to be here. It was removed, because the target this strategy aims at is *partial*
-lowering — keeping roughly 35 to 55% of normal alpha-synuclein — and a cut cannot be dosed
-back up to a target. When a research-model path existed, knockout had somewhere legitimate to
-live; it no longer does, so the honest move was to take the option away rather than offer it
-and refuse it.
+**No permanent knockout.** This strategy aims at *partial* lowering — roughly 35 to 55% of
+normal alpha-synuclein — and a cut cannot be dosed back up to a target.
 
 The program checks your target sequence and will tell you if it's the wrong length, if the
 GC content is outside the usual window, or if it has a long run of the same letter (which
@@ -226,17 +212,10 @@ faster and more strongly at the cost of **half the space** — about 2,300 lette
 
 Each capsid and route comes with a note explaining its trade-off.
 
-**One famous capsid is missing on purpose: `AAV-PHP.eB`.** If you know the field you will
-look for it, so here is why it isn't there. It crosses from the bloodstream into the brain
-beautifully *in mice*, because it binds a mouse protein called Ly6a as its doorway. Humans
-have no equivalent protein doing that job, and when it was tested in monkeys the advantage
-disappeared — intravenous delivery transduced the brain no better than ordinary AAV9. It is
-one of the most common ways a gorgeous mouse result turns out to mean nothing for people.
-
-It used to be in the list, with a popup warning, on the reasoning that it stays a sensible
-choice for mouse work. Since this program no longer designs anything for a mouse, that
-reasoning no longer holds, so the capsid was removed outright. A design that still names it —
-from a saved configuration, say — is blocked, and the block cites the papers.
+**`AAV-PHP.eB` is missing on purpose.** If you know the field you'll look for it. It crosses
+into the brain beautifully *in mice*, by binding a mouse protein called Ly6a; humans have no
+equivalent doing that job, and in monkeys the advantage disappeared. A saved configuration
+that still names it is blocked, with the papers cited.
 
 ---
 
@@ -281,10 +260,9 @@ unknown answer **blocks** the design, which is the pattern SAMVD uses.
 | Anti-AAV neutralising titre | Antibodies to the capsid neutralise the dose before it reaches the brain, and they are common in adults | Any AAV design with the titre unknown |
 | `GBA1` genotype | The whole argument for raising glucocerebrosidase is that the patient carries a `GBA1` variant | The `GBA1` clearance arm with the genotype unknown |
 
-**There is no way to switch these off.** There used to be: picking a research model as the
-indication stood both gates down, on the reasoning that an unknown patient answer is normal
-when there is no patient. With the modeling path gone, that exemption went with it — a toggle
-whose effect is to disable the safety checks is the last thing this program should offer.
+**There is no way to switch these off.** The research-model indication used to stand both
+gates down; it went with the modeling path, since a control whose effect is to disable the
+safety checks is the last thing this program should offer.
 
 ### What the panel says about the immune response
 
@@ -362,18 +340,15 @@ If you only do one, do number 4.
 **The lengths are typical values, not looked-up facts.** Paste a real sequence and the
 program uses its real length instead.
 
-**Hitting the target hasn't been enough in this disease.** Treatments aimed at
-alpha-synuclein have done exactly what they were designed to do at the molecular level and
-still not helped patients in trials — twice, with antibodies. Gene therapy has its own
-precedent: AAV2-neurturin delivered to the putamen missed its primary endpoint in a
-double-blind randomised controlled trial (Marks et al. 2010, PMID 20970382), and again in the
-Phase 2b study that followed. Engaging the target and helping the person are different
-achievements, and nothing designed here escapes that record.
+**Hitting the target hasn't been enough in this disease.** Alpha-synuclein antibodies did
+what they were designed to do and still missed clinically, twice. So did AAV2-neurturin to the
+putamen, in a double-blind randomised trial and again with nigral delivery added (see
+References). Engaging the target and helping the person are different achievements.
 
-**Most of the encouraging animal results come from a setup that flatters them.** The standard
-lab model floods neurons with alpha-synuclein to cause damage quickly — which is precisely the
-scenario where anything that clears that protein away will look good. Real human disease takes
-decades and we don't fully know why it starts.
+**Most encouraging animal results come from a setup that flatters them** — the standard model
+floods neurons with alpha-synuclein, which is precisely where anything that clears it will
+look good. Real disease takes decades and we don't know why it starts. *This claim is itself
+untraced; see References.*
 
 **This is a design and teaching tool.** It can't make a virus, and it isn't medical advice.
 
@@ -381,25 +356,31 @@ decades and we don't fully know why it starts.
 
 ## References
 
-A program that refuses to invent a sequence shouldn't assert a safety claim without its source
-either. These are the sources behind the claims the panel makes, and the panel prints the ones
-a given design relied on at the end of its messages.
+A program that refuses to invent a sequence shouldn't assert a safety claim without its
+source. Each design prints the sources it relied on at the end of its messages. Full text is
+in `REFERENCES` in the source.
 
 | Claim | Source |
 |---|---|
-| `AAV-PHP.eB` reaches the brain through the mouse Ly6a receptor, which humans have no ortholog of in that role | Two independent 2019 papers identified the receptor: *Delivering genes across the blood-brain barrier: LY6A, a novel cellular receptor for AAV-PHP.B capsids.* **PLoS ONE** 2019;14(11):e0225206, PMID 31725765 — and Hordeaux J, Yuan Y, Clark PM, et al. *The GPI-linked protein LY6A drives AAV-PHP.B transport across the blood-brain barrier.* **Molecular Therapy** 2019;27(5):912-921, PMID 30819613 |
-| The advantage does not carry over beyond permissive mice, which is why the capsid was removed | Hordeaux J, Wang Q, Katz N, et al. *The neurotropic properties of AAV-PHP.B are limited to C57BL/6J mice.* **Molecular Therapy** 2018;26(3):664-668, PMID 29428298 — not found in nonhuman primates. Matsuzaki Y, Konno A, Mochizuki R, et al. **Neuroscience Letters** 2018;665:182-188 — intravenous PHP.B did not raise CNS transduction in marmosets. A later report (**Molecular Therapy** 2019;27(4):700-704) found the permissive phenotype across several inbred strains, so the accurate statement is that it depends on a functional Ly6a allele, not on one strain |
-| Hitting the target hasn't been enough: AAV2-neurturin to the putamen missed its primary endpoint | Marks WJ Jr, Bartus RT, Siffert J, et al. *Gene delivery of AAV2-neurturin for Parkinson's disease: a double-blind, randomised, controlled trial.* **Lancet Neurology** 2010;9(12):1164-1172, PMID 20970382. Primary endpoint not met (difference −0.31, 95% CI −5.58 to 4.97, p=0.91). The follow-up adding nigral delivery was also not superior to sham: Warren Olanow C, Bartus RT, Baumann TL, et al. **Annals of Neurology** 2015;78(2):248-257, PMID 26061140 |
-| Deep lowering of alpha-synuclein has produced dopaminergic degeneration — and the finding is contested | Benskey MJ, Sandoval IM, Miller K, et al. *Silencing alpha synuclein in mature nigral neurons results in rapid neuroinflammation and subsequent toxicity.* **Frontiers in Molecular Neuroscience** 2018;11:36 — about 50% loss of rat nigral neurons, preceded by neuroinflammation; the same silencing in cerebellar neurons caused neither. Collier TJ, Redmond DE Jr, Steece-Collier K, et al. **Frontiers in Neuroscience** 2016;10:12 — a primate report of the same pattern. **Against:** **Brain Communications** 2021;3(4):fcab247 found no nigral loss after knockdown, and primate siRNA work preserved nigrostriatal integrity. The reconciliation offered is a depth threshold — toxicity above roughly 90% silencing, none in studies knocking down about 35 to 55% |
+| Deep lowering of alpha-synuclein caused dopaminergic degeneration — **contested** | Benskey et al. *Front Mol Neurosci* 2018;11:36 (≈50% rat nigral loss); Collier et al. *Front Neurosci* 2016;10:12 (primate). **Against:** *Brain Commun* 2021;3(4):fcab247; primate siRNA preserved integrity. Reconciliation is a depth threshold — toxicity above ~90% silencing, none at 35–55% |
+| `AAV-PHP.eB` enters the brain via mouse Ly6a, which humans lack in that role | *PLoS ONE* 2019;14(11):e0225206 (PMID 31725765); Hordeaux et al. *Mol Ther* 2019;27(5):912-921 (PMID 30819613) |
+| …and the advantage does not survive outside permissive mice | Hordeaux et al. *Mol Ther* 2018;26(3):664-668 (PMID 29428298, absent in primates); Matsuzaki et al. *Neurosci Lett* 2018;665:182-188 (marmoset). It tracks a functional Ly6a allele, not one strain (*Mol Ther* 2019;27(4):700-704) |
+| AAV payload ceiling ~4.7 kb | Dong et al. *Hum Gene Ther* 1996;7(17):2101-2112; Grieger & Samulski *J Virol* 2005;79(15):9933-9944 (PMID 16014954) — oversized genomes package but fail at a post-entry step |
+| scAAV halves the payload | McCarty et al. *Gene Ther* 2001;8(16):1248-1254 |
+| Anti-AAV antibodies are common in adults and neutralise the dose | PMID 39022744 (10 countries; >60% for some serotypes); *Hum Gene Ther* 2023;34(9-10):430-438 (AAV9 36% vs AAV2 56%) |
+| `GBA1` is the commonest genetic risk factor in PD and Lewy body dementia | Sidransky et al. 2009 (5691 cases/4898 controls, OR 5.43); Chatterjee & Krainc, PMID 36828270. Higher for DLB (OR ~8) than PD (3.5–6); penetrance partial |
+| Pathology sits in different cells by indication, so the promoter is checked against it | Braak and McKeith staging; Attems et al. *Acta Neuropathol* 2021;141(2):159-172. Caveat: ~55% of brains at Braak 5–6 had neither dementia nor extrapyramidal signs |
+| Target engagement hasn't been enough: AAV2-neurturin missed its endpoint | Marks et al. *Lancet Neurol* 2010;9(12):1164-1172 (PMID 20970382; p=0.91), and again with nigral delivery, Olanow et al. *Ann Neurol* 2015;78(2):248-257 (PMID 26061140) |
 
-**The last row used to read `UNCITED`.** That was honest and it was also a gap, so it was
-traced. What came back is more useful than a plain citation: the claim as the program first
-stated it — that *complete* loss causes degeneration — turns out to be contested, and the
-figure that survives scrutiny is the 35-to-55% window. That number is now what the panel tells
-you to aim at, and it is the reason permanent knockout is no longer offered at all.
+**Stated as convention, not findings.** Oligo length windows, the 30–60% GC window, a 5′ G
+for Pol III, avoiding runs of four or more Gs, and the CRISPRi TSS window are standard design
+practice, and the program words them that way rather than citing a result.
 
-Where a claim still has no source, it carries `UNCITED` rather than a plausible-looking one,
-in the same way a sequence element exports as `N` rather than as an invented sequence.
+**Still untraced**, and listed in `UNTRACED` in the source rather than quietly carried: the
+per-capsid tropism notes, the per-route distribution notes, the per-gene biology notes, the
+binder epitope windows, the CNS immune-response paragraph, and the claim that published animal
+results come from models that flatter clearance strategies. A claim without a source gets
+named, the way an element without a verified sequence exports as `N`.
 
 ---
 

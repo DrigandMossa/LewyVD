@@ -275,6 +275,46 @@ REFERENCES = {
                  "several inbred strains, so the honest statement is that it depends on "
                  "a functional Ly6a allele rather than on one mouse strain.",
                  "29428298"),
+    "aav_capacity": ("Dong et al. 1996; Grieger & Samulski 2005",
+                     "Dong JY, Fan PD, Frizzell RA. Quantitative analysis of the packaging "
+                     "capacity of recombinant adeno-associated virus. Human Gene Therapy "
+                     "1996;7(17):2101-2112. Grieger JC, Samulski RJ. Journal of Virology "
+                     "2005;79(15):9933-9944 (PMID 16014954): oversized genomes are "
+                     "encapsidated, but a post-entry step blocks infection, so the ceiling "
+                     "is on working vector rather than on packaging alone.",
+                     "16014954"),
+    "scaav": ("McCarty et al. 2001",
+              "McCarty DM, Monahan PE, Samulski RJ. Self-complementary recombinant "
+              "adeno-associated virus (scAAV) vectors promote efficient transduction "
+              "independently of DNA synthesis. Gene Therapy 2001;8(16):1248-1254. Both "
+              "strands travel in one capsid, which halves the usable payload.",
+              None),
+    "aav_nab": ("Global seroprevalence study, 2024",
+                "Global seroprevalence of neutralizing antibodies against adeno-associated "
+                "virus serotypes used for human gene therapies. PMID 39022744: standardised "
+                "transduction-inhibition assay, adults and children across 10 countries; "
+                "adult titres exceed 60% for some serotypes. A neuromuscular cohort "
+                "(Human Gene Therapy 2023;34(9-10):430-438) put AAV9 at 36% against AAV2 "
+                "at 56%, so the number is capsid-specific.",
+                "39022744"),
+    "gba1": ("Sidransky et al. 2009; Chatterjee & Krainc 2023",
+             "Sidransky E, et al. Multicentre analysis of 5691 patients and 4898 controls: "
+             "odds ratio 5.43 for GBA1 in Parkinson's disease. Chatterjee D, Krainc D. "
+             "PMID 36828270: GBA1 is the most common risk gene in Parkinson's disease and "
+             "Lewy body dementia. Reported risk is higher for dementia with Lewy bodies "
+             "(OR about 8) than for Parkinson's (OR 3.5-6), and penetrance is partial: "
+             "cumulative risk in heterozygous carriers is about 5% by 60 and 10-30% by 80.",
+             "36828270"),
+    "lewy_distribution": ("Braak and McKeith staging; consensus criteria 2021",
+                          "Brainstem alpha-synuclein pathology tracks extrapyramidal signs "
+                          "while dementia tracks limbic and neocortical spread, which is "
+                          "why the promoter is checked against the indication. Attems J, "
+                          "et al. Neuropathological consensus criteria for the evaluation "
+                          "of Lewy pathology in post-mortem brains. Acta Neuropathologica "
+                          "2021;141(2):159-172. Caveat: distribution predicts syndrome "
+                          "imperfectly - about 55% of brains with widespread pathology "
+                          "(Braak 5-6) had neither dementia nor extrapyramidal signs.",
+                          None),
     "nrtn_trial": ("Marks et al. 2010",
                    "Marks WJ Jr, Bartus RT, Siffert J, et al. Gene delivery of "
                    "AAV2-neurturin for Parkinson's disease: a double-blind, randomised, "
@@ -306,6 +346,28 @@ REFERENCES = {
                   "knocked down about 35 to 55%.",
                   None),
 }
+
+
+# Design heuristics, stated as convention rather than as findings: 19-25 nt shRNA
+# sense strands, 20 nt sgRNA spacers, a 30-60% GC window, a 5' G for Pol III, no
+# runs of four or more Gs, and a CRISPRi spacer sited -50 to +300 around the TSS.
+# These are standard practice in oligo design, not results to cite a paper for,
+# and the program words them as conventions.
+CONVENTIONS = ("oligo length windows", "GC window", "5' G for Pol III",
+               "homopolymer runs", "CRISPRi TSS window")
+
+# Claims the program still makes with no traced source.  Listed, not quietly
+# carried: the honest position is to name the gap, as with an N-filled element.
+UNTRACED = (
+    "per-capsid tropism and spread notes in SEROTYPES",
+    "per-route distribution notes in ROUTES",
+    "per-gene biology notes in GENES, including the LAMP2A age decline, DNAJB6's "
+    "substoichiometric action and the PLK2 Ser129 route",
+    "binder epitope windows (NAC 61-95 for VH14, 53-87 for NAC32)",
+    "the CNS immune-response paragraph",
+    "the claim that published animal results come from models that flatter "
+    "clearance strategies",
+)
 
 
 def citation(key: str) -> str:
@@ -703,12 +765,13 @@ def build(cfg: dict) -> dict:
     # These fail closed: an unknown answer blocks the design rather than
     # passing with a warning.  There is no path that switches them off.
     if t == "aav":
+        used_refs.append("aav_nab")
         if titre == TITRE_STATES[0]:
             msgs.append(("b", "Anti-AAV neutralising antibody titre is unknown. Pre-existing "
                               "antibodies to the capsid neutralise the dose before it reaches "
-                              "the brain, and they are common in adults, so every therapeutic "
-                              "in-vivo arm needs the titre first. Enter the result before "
-                              "building this design."))
+                              "the brain, and adult titres exceed 60% for some serotypes "
+                              f"({citation('aav_nab')}), so every in-vivo arm needs the titre "
+                              "first. Enter the result before building this design."))
         elif titre == TITRE_STATES[2]:
             msgs.append(("w", "The anti-AAV titre is above the assay cut-off. Re-dosing with "
                               "the same capsid will not work, and the first dose may be "
@@ -719,12 +782,14 @@ def build(cfg: dict) -> dict:
                               "that criterion. Re-check before dosing, because the titre "
                               "rises after exposure."))
     if strat == "lyso" and cfg["lib"] == "GBA1":
+        used_refs.append("gba1")
         if gba1 == GBA1_STATES[0]:
-            msgs.append(("b", "GBA1 genotype is unknown. The whole rationale for raising "
-                              "glucocerebrosidase is that the patient carries a GBA1 variant, "
-                              "so this arm cannot be offered without the genotype. Enter the "
-                              "result, or pick another clearance target such as SCARB2 or "
-                              "TFEB, which do not depend on it."))
+            msgs.append(("b", "GBA1 genotype is unknown. GBA1 is the commonest genetic risk "
+                              "factor for both Parkinson's disease and Lewy body dementia "
+                              f"({citation('gba1')}), and that carrier status is the whole "
+                              "rationale for raising glucocerebrosidase, so this arm cannot be "
+                              "offered without the genotype. Enter the result, or pick another "
+                              "clearance target such as SCARB2 or TFEB."))
         elif gba1 == GBA1_STATES[2]:
             msgs.append(("w", "No GBA1 variant was found. Raising glucocerebrosidase may "
                               "still lower α-synuclein, but the strongest argument for this "
@@ -757,10 +822,12 @@ def build(cfg: dict) -> dict:
         pathology, allowed = INDICATIONS[indication]
         prom_now = cfg["prom"]
         if allowed and prom_now not in allowed:
+            used_refs.append("lewy_distribution")
             msgs.append(("w", f"{prom_now} does not match the indication. In "
-                              f"{indication} the pathology sits in {pathology}, and "
-                              f"{prom_now} will not express there. Pick a promoter that "
-                              "covers the cells that carry the disease."))
+                              f"{indication} the pathology sits in {pathology} "
+                              f"({citation('lewy_distribution')}), and {prom_now} will not "
+                              "express there. Pick a promoter that covers the cells that "
+                              "carry the disease."))
             if indication == "multiple system atrophy":
                 msgs.append(("w", "This library has no oligodendrocyte promoter (MBP, CNP or "
                                   "PLP), so multiple system atrophy can only be addressed "
@@ -831,20 +898,23 @@ def build(cfg: dict) -> dict:
         if t == "aav":
             limit, near = (2300, 2100) if sc else (4700, 4400)
             label = "about 2.3 kb (scAAV)" if sc else "about 4.7 kb"
+            used_refs.append("aav_capacity")
+            ref = citation("aav_capacity")
             if cassette > limit:
                 msgs.append(("b", f"Cassette between the ITRs is {cassette:,} bp, above the "
-                                  f"{label} packaging limit. Shorten the promoter, drop the "
-                                  f"reporter or WPRE, or use a smaller transgene."))
+                                  f"{label} packaging limit ({ref}). Shorten the promoter, "
+                                  f"drop the reporter or WPRE, or use a smaller transgene."))
             elif cassette > near:
                 msgs.append(("w", f"Cassette between the ITRs is {cassette:,} bp, close to the "
-                                  f"{label} limit."))
+                                  f"{label} limit ({ref})."))
             else:
-                msgs.append(("i", f"Cassette between the ITRs: {cassette:,} bp "
-                                  f"(limit {label})."))
+                msgs.append(("i", f"Cassette between the ITRs: {cassette:,} bp (limit "
+                                  f"{label}, {ref})."))
             if sc:
+                used_refs.append("scaav")
                 msgs.append(("i", "scAAV skips second-strand synthesis, giving faster and "
-                                  "stronger onset. It suits small payloads such as a nanobody "
-                                  "or an shRNA cassette."))
+                                  "stronger onset, and suits small payloads such as a "
+                                  f"nanobody or an shRNA cassette ({citation('scaav')})."))
         else:
             if cassette > 8000:
                 msgs.append(("w", f"Insert region between the LTRs is {cassette:,} bp. Large "
