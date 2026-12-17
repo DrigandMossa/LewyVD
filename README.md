@@ -3,10 +3,8 @@
 A desktop tool for designing gene therapy vectors aimed at the protein clumps that build up
 inside brain cells in Parkinson's disease and Lewy body dementia.
 
-**Human therapies only.** Every design it produces is aimed at treating a human disease.
-There is no path through it for building an animal model: no modeling strategy, no permanent
-`SNCA` knockout, and no capsid whose advantage depends on a receptor humans lack. It remains
-research-stage work throughout: nothing here is a clinical protocol.
+**Human therapies only.** Every design it produces is aimed at treating a human disease. It
+remains research-stage work throughout: nothing here is a clinical protocol.
 
 ```bash
 python3 lewy_vector_designer.py
@@ -116,11 +114,10 @@ until you press a save button, so click around freely.
 
 ## Scope
 
-Human therapeutic designs only. Absent by design, each because it serves animal work alone: a
-**modeling strategy** (a vector built to cause the disease looked nearly identical on screen to
-one built to treat it), **permanent `SNCA` knockout**, and any **capsid whose transduction
-advantage rests on a receptor humans do not have in that role**. It is still research: nothing
-here is a clinical protocol.
+Human therapeutic designs only. The catalogue holds what belongs in a human-directed design:
+payloads with a therapeutic rationale, capsids that work through receptors humans have, and
+lowering formats that can be titrated. It is still research: nothing here is a clinical
+protocol.
 
 ## The five strategies
 
@@ -160,13 +157,16 @@ causes real problems, including stopping transcription early).
 time:
 
 > α-synuclein is required for normal synaptic function. Titrate the dose for partial lowering
-> and include a knockdown control: complete nigral loss of α-synuclein has produced
-> dopaminergic degeneration in rodent and primate studies.
+> and include a knockdown control. Deep silencing has produced dopaminergic degeneration:
+> about 50% loss of nigral neurons in rat, and a primate report of the same pattern. Studies
+> that saw no toxicity knocked down roughly 35 to 55%, and that threshold, not abolition, is
+> the target (Benskey et al. 2018; Collier et al. 2016; the finding is contested, see
+> REFERENCES).
 
 In plain terms: alpha-synuclein isn't a villain the cell would be better off without. It has a
-day job. Removing too much has killed the exact neurons you're trying to save. The goal is
-*less*, not *none* — and "how much less" is a hard question that this program can't answer
-for you.
+day job, removing too much has killed the exact neurons you're trying to save, and the goal is
+*less*, not *none*. What the evidence gives you is a window rather than a rule: it is
+preclinical, it is contested, and 35 to 55% is the figure that survives both.
 
 ### Grippers: where you put them matters
 

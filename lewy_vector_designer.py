@@ -9,10 +9,8 @@ expression cassette, check AAV/lentiviral packaging limits, and export a
 GenBank or FASTA file.
 
 HUMAN THERAPIES ONLY.  Every design this program produces is aimed at treating
-a human disease.  There is no animal-model path: no modeling strategy, no
-permanent SNCA knockout, and no capsid whose advantage rests on a receptor
-humans do not have in that role.  The
-eligibility gates therefore always apply, and nothing switches them off.
+a human disease, so the eligibility gates always apply and nothing switches
+them off.
 
 Standard library only: needs Python 3.9+ with tkinter.
     Windows / macOS : tkinter ships with python.org installers.
@@ -108,8 +106,9 @@ GENES = {
     "SNCA": (423,
              "Encodes α-synuclein, the main component of Lewy bodies. α-synuclein "
              "has normal presynaptic functions, so aim for partial knockdown: near-complete "
-             "nigral knockdown has caused dopaminergic toxicity in rodents and non-human "
-             "primates."),
+             "nigral knockdown has been reported to cause dopaminergic toxicity in rodents "
+             "and non-human primates, though not in every study: aim for the 35-55% window "
+             "rather than for abolition (see REFERENCES['snca_loss'])."),
     "LRRK2": (7584,
               "Kinase whose activity is raised in both familial and sporadic disease. The ORF "
               "is far too large for AAV and awkward for lentivirus, so LRRK2 is normally "
@@ -212,10 +211,9 @@ STRATEGIES = {
                ["GDNF", "NRTN", "CDNF", "BDNF", "DDC", "Custom"], "hSyn1", "none",
                "Supports surviving neurons or restores dopamine synthesis. These are "
                "adjunctive: they do not target Lewy pathology itself."),
-    # There is no modeling arm.  A vector built to cause synucleinopathy in an animal
-    # is the opposite of what this program is for, and it looked almost identical on
-    # screen to a vector built to treat it, which is the kind of adjacency a design
-    # tool should not have.
+    # Every arm here has a therapeutic rationale.  A payload whose purpose is to
+    # cause the pathology rather than clear it has none, and belongs to a different
+    # program.
 }
 
 # Permanent knockout is deliberately absent.  A cut cannot be dosed back to the
@@ -242,10 +240,11 @@ BUILT_IN = {"kozak", "stop", "tag", "p2a", "term", "gslink", "kdel"}
 FROM_BOX = {"goi", "guide"}
 
 # --------------------------------------------------------------------------
-# References.  Every claim this program makes about what has happened in an
-# animal or in a patient should be traceable to a paper, in the same way a
-# sequence element exports as N until a verified sequence is pasted.  A claim
-# we have not traced carries UNCITED instead of an invented source.
+# References.  Every empirical claim this program makes should be traceable to a
+# paper, in the same way a sequence element exports as N until a verified
+# sequence is pasted.  A claim we have not traced carries UNCITED instead of an
+# invented source.  Where the evidence is preclinical the entry says so, because
+# that is part of what the claim rests on.
 #
 # key -> (short label shown with the claim, full citation, PMID or None)
 # --------------------------------------------------------------------------
@@ -487,9 +486,8 @@ def build(cfg: dict) -> dict:
     intrabody = strat == "intra"
     sc = t == "aav" and cfg["sc"]
 
-    # Every design this program produces is a human therapeutic research design.
-    # There is no animal-model path and no non-therapeutic path, so the gates
-    # below always apply and always fail closed on an unknown answer.
+    # Every design this program produces is a human therapeutic research design,
+    # so the gates below always apply and always fail closed on an unknown answer.
     indication = cfg.get("ind", "unspecified")
     titre = cfg.get("titre", TITRE_STATES[0])
     gba1 = cfg.get("gba1", GBA1_STATES[0])
