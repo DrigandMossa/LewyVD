@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import datetime
 import re
+import sys
 
 APP_TITLE = "Lewy Body Gene Therapy Vector Designer"
 APP_SUB = ("Design CNS vectors aimed at α-synuclein and Lewy pathology: pick a strategy "
@@ -995,7 +996,12 @@ THEMES = {
 }
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # Any option means the command-line comparison; it never touches tkinter.
+        from lewy_variants.cli import main as cli_main
+        raise SystemExit(cli_main(list(args)))
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox, simpledialog
 

@@ -94,7 +94,7 @@ Then:
 python3 lewy_vector_designer.py
 ```
 
-A window opens. There's no command-line mode — this program is the window.
+A window opens. Designing is done in the window. The one command-line mode is the VCF comparison described under [Comparing a healthy and an affected sample](#comparing-a-healthy-and-an-affected-sample-vcf).
 
 **On Windows, don't type anything** — double-click **`LewyVD.pyw`**. Windows runs `.pyw`
 files without a console, so you get the design window on its own. If the double-click does
@@ -109,6 +109,27 @@ buttons, and the finished sequence file. There's a **Dark theme** button in the 
 
 Everything updates the instant you change anything. You can't break it, and nothing is saved
 until you press a save button, so click around freely.
+
+---
+
+## Comparing a healthy and an affected sample (VCF)
+
+```bash
+python3 lewy_vector_designer.py --vcf patient.vcf.gz --normal-sample BLOOD --affected-sample BRAIN
+python3 lewy_vector_designer.py --vcf affected.vcf --normal-vcf healthy.vcf --out reports
+```
+
+This mode needs no `tkinter` and opens no window. It reads a VCF (plain or gzip) holding both samples of one
+patient, or an affected-sample VCF paired with `--normal-vcf`. Gene and protein change come from SnpEff `ANN`,
+VEP `CSQ`, ANNOVAR `refGene` fields or `GENEINFO`, so annotate the file first. For every gene in the designer's
+target list (`SNCA`, `LRRK2`, `GBA1`, `TFEB`, `LAMP2`, `PRKN` and the rest) the report lists each variant as
+**only in the affected sample**, **inherited**, or **inherited with heterozygosity lost**, with the ClinVar value
+when the file carries one. A healthy sample with too little depth (`--min-depth`, default 10) claims nothing. With
+one sample nothing is called acquired. `--vcf-filtered` also reads sites that did not PASS. A text report and a
+`.tsv` are written to `--out`.
+
+It does not change a design: the window builds a vector from the strategy and target you pick, and a VCF
+supplies neither. Use the differences to decide which gene to address.
 
 ---
 
